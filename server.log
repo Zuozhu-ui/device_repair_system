@@ -1,0 +1,63 @@
+============================================================
+  设备检修知识检索与作业系统
+============================================================
+
+[1/2] 初始化检索服务...
+  [+] 检索服务初始化完成
+
+[2/2] 加载知识库...
+  [+] 成功加载 0 个文件, 0 个知识块
+  [-] 2 个文件已存在，跳过
+
+  访问地址: http://localhost:5000
+============================================================
+ * Serving Flask app 'app'
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.120.182.41:5000
+Press CTRL+C to quit
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 666-810-783
+127.0.0.1 - - [21/May/2026 20:48:54] "GET /api/knowledge/statistics HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:49:03] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:49:03] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [21/May/2026 20:49:07] "POST /api/ask HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:49:30] "POST /api/search HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:49:35] "GET /guide HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:49:38] "POST /api/guide HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:49:39] "POST /api/guide HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:49:56] "POST /api/guide HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:50:03] "POST /api/safety-check HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:50:15] "POST /api/safety-check HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:50:50] "POST /api/safety-check HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:51:01] "GET /vision HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:51:16] "POST /api/safety-check HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:51:34] "POST /api/vision/analyze HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:51:47] "GET /knowledge HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:51:47] "GET /api/admin/status HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:51:47] "GET /api/knowledge/statistics HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:52:03] "POST /api/upload/file HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:52:04] "GET /api/knowledge/statistics HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:52:23] "GET /admin HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:52:29] "POST /api/admin/login HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:52:30] "GET /knowledge HTTP/1.1" 304 -
+127.0.0.1 - - [21/May/2026 20:52:30] "GET /api/admin/status HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:52:30] "GET /api/knowledge/statistics HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:52:30] "GET /api/annotations/pending HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:52:32] "GET /api/cases/review-queue HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:52:41] "GET /api/annotations/pending HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:52:42] "GET /api/annotations/pending HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:52:44] "GET /api/annotations/pending HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:52:44] "GET /api/annotations/pending HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:52:48] "GET /api/annotations/pending HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:52:48] "GET /api/annotations/pending HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:52:49] "GET /api/annotations/pending HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:52:51] "GET /api/files/preview?entry_id=ee17ade3 HTTP/1.1" 404 -
+127.0.0.1 - - [21/May/2026 20:52:56] "POST /api/annotations/add HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:52:57] "GET /api/knowledge/statistics HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:52:57] "GET /api/annotations/list HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:52:57] "GET /api/annotations/pending HTTP/1.1" 200 -
+127.0.0.1 - - [21/May/2026 20:52:57] "GET /api/cases/review-queue HTTP/1.1" 200 -

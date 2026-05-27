@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>设备检修知识检索与作业系统</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:linear-gradient(135deg,#f8fafc 0%,#f1f5f9 100%);color:#1e293b;line-height:1.6;min-height:100vh}
+a{color:inherit;text-decoration:none}
+::selection{background:rgba(6,182,212,.2);color:#0e7490}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#94a3b8}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,0.95);backdrop-filter:blur(12px);border-bottom:1px solid #e2e8f0}
+.nav-inner{max-width:1000px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:52px}
+.nav-logo{font-size:17px;font-weight:700;background:linear-gradient(135deg,#06b6d4,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;gap:4px;list-style:none}
+.nav-links a{padding:6px 14px;border-radius:6px;font-size:13px;color:#64748b;transition:all .2s;position:relative}
+.nav-links a:hover{color:#06b6d4;background:rgba(6,182,212,0.08)}
+.nav-links a.active{color:#06b6d4;background:rgba(6,182,212,0.1);font-weight:600}
+
+/* main */
+.main{max-width:800px;margin:0 auto;padding:80px 20px 40px}
+
+/* hero */
+.hero{text-align:center;padding:40px 0 32px}
+.hero h1{font-size:36px;font-weight:800;background:linear-gradient(135deg,#06b6d4,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+.hero p{color:#64748b;font-size:15px}
+
+/* search box */
+.search-box{background:#fff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;margin-bottom:16px;transition:box-shadow .3s,border-color .3s;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.search-box:focus-within{border-color:#06b6d4;box-shadow:0 4px 24px rgba(6,182,212,.12)}
+.search-box textarea{width:100%;padding:16px 20px;background:transparent;border:none;color:#1e293b;font-size:15px;font-family:inherit;resize:vertical;min-height:60px;outline:none;display:block}
+.search-box textarea::placeholder{color:#94a3b8}
+.search-toolbar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 8px 20px;border-top:1px solid #e2e8f0;flex-wrap:wrap;gap:8px}
+.search-toolbar .modes{display:flex;gap:2px;background:#f1f5f9;border-radius:6px;padding:2px}
+.search-toolbar .modes button{padding:4px 14px;border:none;border-radius:5px;font-size:12px;cursor:pointer;background:transparent;color:#64748b;transition:all .2s}
+.search-toolbar .modes button.active{background:#06b6d4;color:#fff}
+.search-toolbar .actions{display:flex;gap:8px}
+.search-toolbar .actions button{padding:7px 18px;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;transition:opacity .2s}
+.btn-primary{background:linear-gradient(135deg,#06b6d4,#8b5cf6);color:#fff;box-shadow:0 2px 8px rgba(6,182,212,.25)}
+.btn-primary:hover{opacity:.92;transform:translateY(-1px);box-shadow:0 4px 12px rgba(6,182,212,.3)}
+.btn-secondary{background:#e2e8f0;color:#475569}
+.btn-secondary:hover{background:#cbd5e1;transform:translateY(-1px)}
+.btn-mic{background:#fff;border:1px solid #e2e8f0;color:#64748b;padding:7px 12px;cursor:pointer;border-radius:6px;font-size:14px;transition:all .2s}
+.btn-mic:hover{border-color:#06b6d4;color:#06b6d4}
+.btn-mic.recording{background:#fef2f2;border-color:#ef4444;color:#ef4444;animation:mic-pulse 1s infinite}
+@keyframes mic-pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.4)}50%{box-shadow:0 0 0 8px rgba(239,68,68,0)}}
+
+/* quick links */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:24px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px;cursor:pointer;transition:all .25s;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card:hover{border-color:#06b6d4;box-shadow:0 4px 24px rgba(6,182,212,.12);transform:translateY(-2px)}
+.card .icon{font-size:24px;margin-bottom:8px}
+.card .name{font-size:15px;font-weight:600;margin-bottom:4px}
+.card .desc{font-size:12px;color:#64748b}
+
+/* result */
+.result{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:0;display:none;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.result.show{display:block}
+.result-header{padding:16px 20px;border-bottom:1px solid #e2e8f0;font-size:12px;color:#06b6d4;letter-spacing:2px;font-weight:600}
+.result-body{padding:20px;font-size:15px;line-height:1.8;white-space:pre-wrap;overflow-x:auto;min-height:60px}
+.result-body.loading{opacity:.6}
+.result-body .empty{color:#64748b;text-align:center;padding:20px 0}
+.result-body p{margin:10px 0}
+.result-body h3{color:#06b6d4;margin:18px 0 8px;font-size:16px}
+.result-body h2{color:#1e293b;margin:20px 0 10px;font-size:18px}
+.result-body strong{color:#06b6d4}
+.result-body ul{padding-left:20px;margin:8px 0}
+.result-body li{margin:4px 0}
+.result-body .safety{color:#f59e0b;font-weight:600}
+
+/* refs */
+.refs{border-top:1px solid #e2e8f0;padding:12px 20px;display:none}
+.refs.show{display:block}
+.refs-title{font-size:12px;color:#64748b;margin-bottom:8px}
+.ref-item{font-size:13px;padding:6px 10px;background:#f8fafc;border-radius:4px;margin-bottom:4px;color:#64748b}
+
+/* chat */
+.chat{padding:0}
+.chat-pair{margin-bottom:20px}
+.chat-q{padding:10px 16px;background:rgba(6,182,212,.08);border-left:3px solid #06b6d4;border-radius:6px;font-size:14px;margin-bottom:8px}
+.chat-q-label{font-size:11px;color:#06b6d4;font-weight:600;margin-bottom:4px}
+.chat-a{padding:0 4px;font-size:15px;line-height:1.8;white-space:pre-wrap}
+.chat-a .loading{color:#64748b}
+.chat-refs{border-top:1px solid #e2e8f0;padding:10px 0 4px;margin-top:10px}
+.chat-refs-title{font-size:11px;color:#64748b;margin-bottom:6px}
+.chat-followup{display:flex;gap:8px;margin-top:12px}
+.chat-followup input{flex:1;padding:8px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;color:#1e293b;font-size:14px;font-family:inherit;outline:none}
+.chat-followup input:focus{border-color:#06b6d4}
+.chat-followup button{padding:8px 16px;border:none;border-radius:6px;background:linear-gradient(135deg,#06b6d4,#8b5cf6);color:#fff;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chat-followup button:hover{opacity:.85}
+
+/* loading dots */
+.loading-dots::after{content:'';animation:dots 1.5s steps(4,end) infinite}
+@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}100%{content:''}}
+
+/* hamburger */
+.nav-toggle{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;background:none;border:none}
+.nav-toggle span{display:block;width:22px;height:2px;background:#64748b;border-radius:2px;transition:all .3s}
+
+@media(max-width:640px){
+  .hero h1{font-size:26px}
+  .hero{padding:24px 0}
+  .cards{grid-template-columns:1fr}
+
+  .nav-toggle{display:flex}
+  .nav-links{display:none;position:absolute;top:52px;left:0;right:0;background:#fff;flex-direction:column;padding:8px 16px 16px;border-bottom:1px solid #e2e8f0;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:10px 12px;font-size:15px;width:100%}
+
+  .main{padding:72px 12px 24px}
+  .search-box textarea{padding:12px 14px;font-size:14px}
+  .search-toolbar{padding:8px 10px}
+  .search-toolbar .modes button{padding:6px 12px;font-size:13px}
+  .search-toolbar .actions button{padding:8px 16px;font-size:14px}
+
+  .result-body{padding:14px;font-size:14px}
+  .result-body h2{font-size:16px}
+  .result-body h3{font-size:15px}
+
+  .chat-q{padding:8px 12px;font-size:13px}
+  .chat-a{font-size:14px}
+  .chat-followup input{font-size:16px;padding:10px 12px}
+  .chat-followup button{padding:10px 16px}
+
+  .ref-item{padding:8px 10px;font-size:12px}
+}
+
+@media(min-width:641px) and (max-width:1024px){
+  .main{padding:80px 24px 40px}
+  .cards{grid-template-columns:repeat(2,1fr)}
+}
+
+/* image viewer */
+.img-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:1000;background:rgba(0,0,0,.75);justify-content:center;align-items:center;padding:20px}
+.img-overlay.show{display:flex}
+.img-overlay img{max-width:100%;max-height:90vh;border-radius:8px;box-shadow:0 8px 40px rgba(0,0,0,.4)}
+.img-overlay .close-btn{position:absolute;top:16px;right:24px;color:#fff;font-size:32px;cursor:pointer;opacity:.8;background:none;border:none;font-family:inherit}
+.img-overlay .close-btn:hover{opacity:1}
+.img-overlay .img-label{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;padding:6px 16px;border-radius:6px;font-size:13px}
+.img-btn{display:inline-block;font-size:12px;color:#06b6d4;cursor:pointer;margin-top:4px;padding:2px 8px;border-radius:4px;background:rgba(6,182,212,.08);border:none}
+.img-btn:hover{background:rgba(6,182,212,.18)}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">设备检修系统</div>
+    <button class="nav-toggle" id="navToggle" aria-label="菜单">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="/" class="active">检索</a></li>
+      <li><a href="/guide">指引</a></li>
+      <li><a href="/vision">视觉</a></li>
+      <li><a href="/knowledge">知识</a></li>
+      <li><a href="/admin">管理</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="main">
+
+  <div class="hero">
+    <h1>设备检修知识检索</h1>
+    <p>基于大模型技术，为设备检修提供智能知识检索与作业辅助</p>
+  </div>
+
+  <!-- Search -->
+  <div class="search-box">
+    <textarea id="queryInput" placeholder="输入检修问题，例如：&#10;如何拆卸火花塞？需要什么工具？&#10;气门间隙标准值是多少？&#10;发动机安装螺栓扭矩要求" rows="2"></textarea>
+    <div class="search-toolbar">
+      <div class="modes">
+        <button class="active" data-mode="ask">问答</button>
+        <button data-mode="search">检索</button>
+      </div>
+      <div class="actions">
+        <button class="btn-mic" id="micBtn" onclick="toggleMic()" title="语音输入">🎤</button>
+        <button class="btn-secondary" onclick="clearAll()">清除</button>
+        <button class="btn-primary" onclick="doQuery()">查询</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick links -->
+  <div class="cards" id="quickLinks">
+    <div class="card" onclick="quickAsk('如何拆卸火花塞？需要什么工具？')">
+      <div class="icon">🔧</div>
+      <div class="name">拆卸火花塞</div>
+      <div class="desc">步骤、工具、扭矩参数</div>
+    </div>
+    <div class="card" onclick="quickAsk('气门间隙标准值是多少？如何调整？')">
+      <div class="icon">📏</div>
+      <div class="name">气门间隙</div>
+      <div class="desc">标准值与调整方法</div>
+    </div>
+    <div class="card" onclick="quickAsk('发动机安装装配螺栓扭矩要求')">
+      <div class="icon">🔩</div>
+      <div class="name">扭矩参数</div>
+      <div class="desc">各螺栓拧紧力矩</div>
+    </div>
+    <div class="card" onclick="quickAsk('如何检查压缩压力？结果如何分析？')">
+      <div class="icon">📊</div>
+      <div class="name">压缩压力</div>
+      <div class="desc">测量与故障分析</div>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="result" id="result">
+    <div class="result-header" id="resultLabel">回答</div>
+    <div class="result-body" id="resultBody"><div class="empty">正在查询...</div></div>
+    <div class="refs" id="refs"><div class="refs-title">参考来源</div><div id="refList"></div></div>
+  </div>
+
+</div>
+
+<script>
+// nav toggle
+document.getElementById('navToggle').addEventListener('click', function() {
+  document.getElementById('navLinks').classList.toggle('open');
+});
+
+var currentMode = 'ask';
+var currentSessionId = '';
+
+(function() {
+  var btns = document.querySelectorAll('.modes button');
+  for (var i = 0; i < btns.length; i++) {
+    (function(btn) {
+      btn.addEventListener('click', function() {
+        var all = document.querySelectorAll('.modes button');
+        for (var j = 0; j < all.length; j++) { all[j].classList.remove('active'); }
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+        currentSessionId = '';
+        document.getElementById('quickLinks').style.display = currentMode === 'ask' ? 'grid' : 'none';
+      });
+    })(btns[i]);
+  }
+})();
+
+document.getElementById('queryInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); doQuery(); }
+});
+
+function showImgViewer(source, page) {
+  var overlay = document.getElementById('imgOverlay');
+  var img = document.getElementById('imgViewer');
+  var label = document.getElementById('imgLabel');
+  img.src = '/api/pdf/page-image?source=' + encodeURIComponent(source) + '&page=' + page;
+  label.textContent = source + ' - 第' + page + '页';
+  overlay.classList.add('show');
+}
+
+function closeImgViewer(e) {
+  if (e && e.target !== e.currentTarget) return;  // only close when clicking overlay or close button
+  document.getElementById('imgOverlay').classList.remove('show');
+  document.getElementById('imgViewer').src = '';
+}
+
+function clearAll() {
+  document.getElementById('queryInput').value = '';
+  document.getElementById('result').classList.remove('show');
+  currentSessionId = '';
+  document.getElementById('quickLinks').style.display = currentMode === 'ask' ? 'grid' : 'none';
+}
+
+function quickAsk(text) {
+  document.getElementById('queryInput').value = text;
+  doQuery();
+}
+
+function showResult(label, bodyHtml, refsHtml) {
+  var r = document.getElementById('result');
+  r.classList.add('show');
+  document.getElementById('resultLabel').textContent = label;
+  var b = document.getElementById('resultBody');
+  b.innerHTML = bodyHtml;
+  b.classList.remove('loading');
+  var ref = document.getElementById('refs');
+  if (refsHtml) {
+    document.getElementById('refList').innerHTML = refsHtml;
+    ref.classList.add('show');
+  } else {
+    ref.classList.remove('show');
+  }
+}
+
+function doQuery() {
+  var query = document.getElementById('queryInput').value.trim();
+  if (!query) return;
+
+  document.getElementById('quickLinks').style.display = 'none';
+
+  if (currentMode === 'search') {
+    showResult('查询中...', '<div class="empty">正在查询<span class="loading-dots"></span></div>');
+    document.getElementById('resultBody').classList.add('loading');
+    fetch('/api/search', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({query: query, k: 8})
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.success && data.results.length > 0) {
+        var html = '<div style="margin-bottom:12px;font-size:13px;color:#64748b">找到 ' + data.count + ' 条相关结果</div>';
+        var _shownSearchPages = {};
+        for (var i = 0; i < data.results.length; i++) {
+          var r = data.results[i];
+          var pageInfo = r.page ? '（第' + r.page + '页）' : '';
+          var isPdf = r.source && r.source.toLowerCase().indexOf('.pdf') > 0;
+          var tag = r.type === 'pdf_image' ? '<span style="display:inline-block;font-size:11px;background:#fef3c7;color:#d97706;padding:0 6px;border-radius:3px;margin-left:6px">图片描述</span>' : '';
+          var thumbnail = '';
+          if (isPdf && r.source && r.page) {
+            var pk = r.source + '@' + r.page;
+            if (!_shownSearchPages[pk]) {
+              _shownSearchPages[pk] = true;
+              var imgUrl = '/api/pdf/page-image?source=' + encodeURIComponent(r.source) + '&page=' + r.page;
+              thumbnail = '<div style="margin-top:8px;text-align:center"><img src="' + imgUrl + '" style="max-width:100%;max-height:300px;border-radius:8px;cursor:pointer;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,.08)" onclick="showImgViewer(\'' + r.source.replace(/'/g, "\\'") + '\',' + r.page + ')" alt="PDF 图解" title="点击查看大图"></div>';
+            }
+          }
+          var descHtml = r.type === 'pdf_image'
+            ? '<details style="margin-top:6px"><summary style="font-size:12px;color:#64748b;cursor:pointer;padding:2px 0">查看 AI 图片描述</summary><div style="font-size:13px;color:#64748b;margin-top:4px;padding:8px;background:#f8fafc;border-radius:6px">' + escapeHtml(r.content) + '</div></details>'
+            : '<div style="font-size:14px;margin-top:4px">' + escapeHtml(r.content) + '</div>';
+          html += '<div style="padding:12px;margin-bottom:8px;background:rgba(255,255,255,.03);border-radius:8px;border-left:2px solid ' + (r.type === 'pdf_image' ? '#f59e0b' : '#06b6d4') + '">'
+            + '<div style="font-size:12px;color:#64748b;margin-bottom:4px">' + escapeHtml(r.source) + ' ' + pageInfo + tag + '</div>'
+            + thumbnail + descHtml + '</div>';
+        }
+        showResult('检索结果', html);
+      } else {
+        showResult('检索结果', '<div class="empty">未找到相关结果</div>');
+      }
+    })
+    .catch(function(e) {
+      showResult('错误', '<div class="empty" style="color:#ef4444">请求失败：' + e.message + '</div>');
+    });
+  } else {
+    // 问答模式 - 对话式UI
+    startConversation(query);
+  }
+}
+
+function startConversation(query) {
+  var body = document.getElementById('resultBody');
+  var refs = document.getElementById('refs');
+  refs.classList.remove('show');
+
+  // 首次对话，创建聊天容器
+  if (!document.getElementById('chatContainer')) {
+    document.getElementById('result').classList.add('show');
+    document.getElementById('resultLabel').textContent = '对话';
+    body.innerHTML = '<div class="chat" id="chatContainer"></div>';
+  }
+
+  var container = document.getElementById('chatContainer');
+
+  // 添加用户问题
+  var pairDiv = document.createElement('div');
+  pairDiv.className = 'chat-pair';
+  pairDiv.innerHTML = '<div class="chat-q"><div class="chat-q-label">提问</div>' + escapeHtml(query) + '</div>'
+    + '<div class="chat-a" id="answer-' + Date.now() + '"><span class="loading">思考中...</span></div>';
+  container.appendChild(pairDiv);
+
+  // 滚动到底部
+  container.scrollTop = container.scrollHeight;
+
+  var answerId = pairDiv.querySelector('.chat-a').id;
+
+  fetch('/api/ask', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({query: query, stream: true, session_id: currentSessionId})
+  })
+  .then(function(r) {
+    if (!r.ok) throw new Error('请求失败');
+    var reader = r.body.getReader();
+    var decoder = new TextDecoder();
+    var buffer = '';
+    var fullText = '';
+    var answerDiv = document.getElementById(answerId);
+    var refsAdded = false;
+    var sessionReceived = false;
+
+    function readNext() {
+      reader.read().then(function(result) {
+        if (result.done) return;
+        buffer += decoder.decode(result.value, {stream: true});
+        var lines = buffer.split('\n');
+        buffer = lines.pop();
+
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim();
+          if (!line) continue;
+          try {
+            var data = JSON.parse(line);
+            if (data.session_id && !sessionReceived) {
+              currentSessionId = data.session_id;
+              sessionReceived = true;
+            }
+            if (data.chunk) {
+              fullText += data.chunk;
+              answerDiv.innerHTML = renderMarkdown(fullText);
+            } else if (data.references && !refsAdded) {
+              refsAdded = true;
+              var refHtml = '<div class="chat-refs"><div class="chat-refs-title">参考来源</div>'
+                + renderRefs(data.references) + '</div>';
+              answerDiv.insertAdjacentHTML('afterend', refHtml);
+              // 添加追问输入框
+              var followHtml = '<div class="chat-followup">'
+                + '<input type="text" id="followupInput" placeholder="输入追问..."'
+                + ' onkeydown="if(event.key==\'Enter\'&&!event.shiftKey){event.preventDefault();sendFollowUp(this.value)}">'
+                + '<button onclick="sendFollowUp(document.getElementById(\'followupInput\').value)">发送</button>'
+                + '</div>';
+              pairDiv.insertAdjacentHTML('beforeend', followHtml);
+              var fi = document.getElementById('followupInput');
+              if (fi) fi.focus();
+            }
+          } catch(e) {}
+        }
+        readNext();
+      });
+    }
+    readNext();
+  })
+  .catch(function(e) {
+    var answerDiv = document.getElementById(answerId);
+    if (answerDiv) answerDiv.innerHTML = '<span style="color:#ef4444">请求失败：' + e.message + '</span>';
+  });
+}
+
+function sendFollowUp(text) {
+  if (!text.trim()) return;
+  document.getElementById('queryInput').value = '';
+  startConversation(text.trim());
+}
+
+var recognition = null;
+var isRecording = false;
+
+function toggleMic() {
+  var input = document.getElementById('queryInput');
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    alert('您的浏览器不支持语音识别，请使用 Chrome');
+    return;
+  }
+
+  if (isRecording) {
+    recognition.stop();
+    return;
+  }
+
+  var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  recognition.lang = 'zh-CN';
+  recognition.continuous = false;
+  recognition.interimResults = true;
+
+  var btn = document.getElementById('micBtn');
+  btn.classList.add('recording');
+  isRecording = true;
+
+  recognition.onresult = function(e) {
+    var transcript = '';
+    for (var i = e.resultIndex; i < e.results.length; i++) {
+      transcript += e.results[i][0].transcript;
+      if (e.results[i].isFinal) {
+        input.value = (input.value ? input.value + ' ' : '') + transcript;
+      }
+    }
+  };
+
+  recognition.onerror = function() {
+    btn.classList.remove('recording');
+    isRecording = false;
+  };
+
+  recognition.onend = function() {
+    btn.classList.remove('recording');
+    isRecording = false;
+  };
+
+  recognition.start();
+}
+
+function escapeHtml(text) {
+  var div = document.createElement('div');
+  div.appendChild(document.createTextNode(text));
+  return div.innerHTML;
+}
+
+function renderRefs(refs) {
+  if (!refs || refs.length === 0) return '';
+  var html = '';
+  var _shownRefPages = {};
+  for (var i = 0; i < refs.length; i++) {
+    var r = refs[i];
+    var pageInfo = r.page ? '（第' + r.page + '页）' : '';
+    var isPdf = r.source && r.source.toLowerCase().indexOf('.pdf') > 0;
+    var tag = r.type === 'pdf_image' ? '<span style="display:inline-block;font-size:10px;background:#fef3c7;color:#d97706;padding:0 5px;border-radius:2px;margin-left:4px">图片描述</span>' : '';
+    var pk = r.source + '@' + r.page;
+    var thumbnail = '';
+    if (isPdf && r.source && r.page && !_shownRefPages[pk]) {
+      _shownRefPages[pk] = true;
+      thumbnail = '<div style="margin-top:6px;text-align:center"><img src="/api/pdf/page-image?source=' + encodeURIComponent(r.source) + '&page=' + r.page + '" style="max-width:100%;max-height:200px;border-radius:6px;cursor:pointer;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,.08)" onclick="showImgViewer(\'' + r.source.replace(/'/g, "\\'") + '\',' + r.page + ')" alt="PDF 图解" title="点击查看大图"></div>';
+    }
+
+    var descHtml = r.type === 'pdf_image'
+      ? '<details style="margin-top:4px"><summary style="font-size:11px;color:#94a3b8;cursor:pointer">查看 AI 图片描述</summary><div style="font-size:12px;color:#64748b;margin-top:4px;padding:6px;background:#f8fafc;border-radius:4px">' + escapeHtml(r.content) + '</div></details>'
+      : '<span style="font-size:12px;color:#64748b">' + escapeHtml(r.content) + '</span>';
+    html += '<div class="ref-item">'
+      + '<strong>' + escapeHtml(r.source) + '</strong> ' + pageInfo + tag + '<br>'
+      + thumbnail + descHtml + '</div>';
+  }
+  return html;
+}
+
+function renderMarkdown(text) {
+  if (!text) return '<div class="empty">无返回内容</div>';
+  text = escapeHtml(text);
+  text = text.replace(/### (.+)/g, '<h3>$1</h3>');
+  text = text.replace(/## (.+)/g, '<h2>$1</h2>');
+  text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  text = text.replace(/^!\[(.+?)\]\(.+?\)/gm, '<div style="color:#64748b">[图片: $1]</div>');
+  text = text.replace(/- \[ \] (.+)/g, '<div style="padding:2px 0;color:#94a3b8">☐ $1</div>');
+  text = text.replace(/^- (.+)$/gm, '<li>$1</li>');
+  text = text.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
+  text = text.replace(/\n\n/g, '</p><p>');
+  text = text.replace(/\n/g, '<br>');
+  return '<p>' + text + '</p>';
+}
+</script>
+<div class="img-overlay" id="imgOverlay" onclick="closeImgViewer(event)">
+  <button class="close-btn" onclick="closeImgViewer()">&times;</button>
+  <img id="imgViewer" alt="PDF 图解">
+  <div class="img-label" id="imgLabel"></div>
+</div>
+
+</body>
+</html>

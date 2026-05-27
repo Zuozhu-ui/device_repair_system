@@ -1,0 +1,46 @@
+[
+  {
+    "id": "314b9f08",
+    "query": "test question",
+    "original_output": "wrong answer",
+    "corrected_output": "right answer",
+    "annotator": "test user",
+    "status": "approved",
+    "created_at": "2026-05-21T08:58:02.297558",
+    "reviewed_at": "2026-05-21T08:58:07.231651",
+    "review_comment": "ok"
+  },
+  {
+    "id": "5cb66946",
+    "query": "2",
+    "original_output": "2",
+    "corrected_output": "2",
+    "annotator": "2",
+    "status": "rejected",
+    "created_at": "2026-05-21T09:02:33.737133",
+    "reviewed_at": "2026-05-21T09:03:16.597404",
+    "review_comment": ""
+  },
+  {
+    "id": "fc3b1dec",
+    "query": "test query",
+    "original_output": "wrong answer",
+    "corrected_output": "right answer",
+    "annotator": "tester",
+    "status": "approved",
+    "created_at": "2026-05-21T09:06:52.500371",
+    "reviewed_at": "2026-05-21T09:06:53.458378",
+    "review_comment": "good"
+  },
+  {
+    "id": "a48a378a",
+    "query": "1",
+    "original_output": "1",
+    "corrected_output": "1",
+    "annotator": "1",
+    "status": "rejected",
+    "created_at": "2026-05-21T20:52:56.945429",
+    "reviewed_at": "2026-05-26T17:18:23.969016",
+    "review_comment": ""
+  }
+]

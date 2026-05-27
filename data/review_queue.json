@@ -1,0 +1,58 @@
+[
+  {
+    "id": "67d22718",
+    "type": "file",
+    "title": "test_upload.md",
+    "content": "",
+    "file_path": "D:\\Projects\\device_repair_system\\uploads\\9922ff319b724b20b8f42fe53068e814_test_upload.md",
+    "original_filename": "test_upload.md",
+    "author": "",
+    "device_type": "",
+    "status": "approved",
+    "created_at": "2026-05-21T08:47:31.146915",
+    "reviewed_at": "2026-05-21T08:47:41.239831",
+    "review_comment": ""
+  },
+  {
+    "id": "e31e53bb",
+    "type": "file",
+    "title": "txt",
+    "content": "",
+    "file_path": "D:\\Projects\\device_repair_system\\uploads\\42adb7230f504420ad3f68b21b585c65_txt",
+    "original_filename": "txt",
+    "author": "",
+    "device_type": "",
+    "status": "rejected",
+    "created_at": "2026-05-21T08:48:14.450733",
+    "reviewed_at": "2026-05-21T08:48:29.011788",
+    "review_comment": ""
+  },
+  {
+    "id": "a82b95f1",
+    "type": "file",
+    "title": "txt",
+    "content": "",
+    "file_path": "D:\\Projects\\device_repair_system\\uploads\\f5dc03f5ada34d7aa5de6c573da479f4_txt",
+    "original_filename": "txt",
+    "author": "",
+    "device_type": "",
+    "status": "rejected",
+    "created_at": "2026-05-21T09:02:41.732435",
+    "reviewed_at": "2026-05-21T09:02:55.559050",
+    "review_comment": ""
+  },
+  {
+    "id": "ee17ade3",
+    "type": "file",
+    "title": "1.pdf",
+    "content": "",
+    "file_path": "D:\\Projects\\device_repair_system\\uploads\\8b36d9ddd1f848b2a928198796af6f8f_1.pdf",
+    "original_filename": "1.pdf",
+    "author": "",
+    "device_type": "",
+    "status": "pending_review",
+    "created_at": "2026-05-21T20:52:03.932154",
+    "reviewed_at": null,
+    "review_comment": ""
+  }
+]

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>标准化作业指引 - 设备检修系统</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:linear-gradient(135deg,#f8fafc 0%,#f1f5f9 100%);color:#1e293b;line-height:1.6;min-height:100vh}
+a{color:inherit;text-decoration:none}
+::selection{background:rgba(6,182,212,.2);color:#0e7490}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#94a3b8}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,0.95);backdrop-filter:blur(12px);border-bottom:1px solid #e2e8f0}
+.nav-inner{max-width:800px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:52px}
+.nav-logo{font-size:17px;font-weight:700;background:linear-gradient(135deg,#06b6d4,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;gap:4px;list-style:none}
+.nav-links a{padding:6px 14px;border-radius:6px;font-size:13px;color:#64748b;transition:all .2s;position:relative}
+.nav-links a:hover{color:#06b6d4;background:rgba(6,182,212,0.08)}
+.nav-links a.active{color:#06b6d4;background:rgba(6,182,212,0.1);font-weight:600}
+
+.main{max-width:800px;margin:0 auto;padding:80px 20px 40px}
+
+h1{text-align:center;font-size:28px;margin:32px 0 4px;font-weight:700}
+.subtitle{text-align:center;color:#64748b;font-size:14px;margin-bottom:28px}
+
+/* quick tools */
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px}
+.tool{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;cursor:pointer;transition:all .25s;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.tool:hover{border-color:#06b6d4;box-shadow:0 4px 24px rgba(6,182,212,.12);transform:translateY(-2px)}
+.tool .icon{font-size:22px;margin-bottom:6px}
+.tool .name{font-size:14px;font-weight:600}
+.tool .desc{font-size:12px;color:#64748b;margin-top:2px}
+
+/* input */
+.input-box{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.input-box textarea{width:100%;padding:12px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;color:#1e293b;font-size:14px;font-family:inherit;resize:vertical;min-height:80px;outline:none;display:block;margin-bottom:12px}
+.input-box textarea:focus{border-color:#06b6d4}
+.input-box .bar{display:flex;gap:8px;flex-wrap:wrap}
+.btn-primary{background:linear-gradient(135deg,#06b6d4,#8b5cf6);color:#fff;box-shadow:0 2px 8px rgba(6,182,212,.25)}
+.btn-primary:hover{opacity:.92;transform:translateY(-1px);box-shadow:0 4px 12px rgba(6,182,212,.3)}
+.btn-warn{background:#fef3c7;color:#d97706;border:1px solid #fcd34d}
+.btn-warn:hover{background:#fde68a;transform:translateY(-1px)}
+.btn-primary,.btn-warn,.btn-secondary{padding:9px 20px;border:none;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-secondary{background:#e2e8f0;color:#475569}
+.btn-secondary:hover{background:#cbd5e1;transform:translateY(-1px)}
+
+/* output */
+.output{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:0;min-height:120px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.output-header{padding:14px 20px;border-bottom:1px solid #e2e8f0;font-size:12px;color:#06b6d4;letter-spacing:2px;font-weight:600}
+.output-body{padding:20px;font-size:15px;line-height:1.8;white-space:pre-wrap;overflow-x:auto;min-height:200px}
+.output-body .placeholder{color:#64748b;text-align:center;padding:40px 0}
+.output-body h3{color:#06b6d4;margin:16px 0 6px;font-size:16px}
+.output-body h2{color:#1e293b;margin:18px 0 8px;font-size:17px}
+.output-body strong{color:#06b6d4}
+.output-body ul{padding-left:20px;margin:6px 0}
+.output-body li{margin:3px 0}
+.output-body .safety{color:#d97706;font-weight:600}
+.output-body .checklist{padding:6px 10px;background:#ecfdf5;border-left:3px solid #10b981;border-radius:3px;margin:6px 0}
+
+.nav-toggle{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;background:none;border:none}
+.nav-toggle span{display:block;width:22px;height:2px;background:#64748b;border-radius:2px}
+
+@media(max-width:640px){
+  h1{font-size:22px}
+  .tools{grid-template-columns:1fr}
+
+  .nav-toggle{display:flex}
+  .nav-links{display:none;position:absolute;top:52px;left:0;right:0;background:#fff;flex-direction:column;padding:8px 16px 16px;border-bottom:1px solid #e2e8f0;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:10px 12px;font-size:15px;width:100%}
+
+  .main{padding:72px 12px 24px}
+  .input-box{padding:14px}
+  .input-box textarea{font-size:14px;min-height:70px}
+  .output-body{padding:14px;font-size:14px}
+  .output-body h2{font-size:16px}
+  .output-body h3{font-size:15px}
+  .btn-primary,.btn-warn,.btn-secondary{padding:8px 16px;font-size:14px;flex:1;text-align:center}
+}
+
+@media(min-width:641px) and (max-width:1024px){
+  .main{padding:80px 24px 40px}
+  .tools{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">设备检修系统</div>
+    <button class="nav-toggle" id="navToggle" aria-label="菜单">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="/">检索</a></li>
+      <li><a href="/guide" class="active">指引</a></li>
+      <li><a href="/vision">视觉</a></li>
+      <li><a href="/knowledge">知识</a></li>
+      <li><a href="/admin">管理</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="main">
+  <h1>标准化作业指引</h1>
+  <p class="subtitle">输入检修操作，获取步骤化指引、参数规范和安全提醒</p>
+
+  <div class="tools">
+    <div class="tool" onclick="loadExample('如何拆卸火花塞？需要什么工具？')">
+      <div class="icon">🔧</div>
+      <div class="name">拆卸火花塞</div>
+      <div class="desc">步骤化拆卸指引</div>
+    </div>
+    <div class="tool" onclick="loadExample('如何调整气门间隙？')">
+      <div class="icon">📏</div>
+      <div class="name">调整气门间隙</div>
+      <div class="desc">标准值 + 垫片选择</div>
+    </div>
+    <div class="tool" onclick="loadExample('安装发动机的步骤和注意事项')">
+      <div class="icon">⚙️</div>
+      <div class="name">安装发动机</div>
+      <div class="desc">流程 + 扭矩校验</div>
+    </div>
+    <div class="tool" onclick="doSafety()">
+      <div class="icon">⚠️</div>
+      <div class="name">安全检查</div>
+      <div class="desc">识别安全风险</div>
+    </div>
+  </div>
+
+  <div class="input-box">
+    <textarea id="guideQuery" placeholder="输入检修操作，例如：&#10;  • 拆卸气缸头的步骤&#10;  • 安装活塞环的注意事项&#10;  • 如何检查机油泵？" rows="3"></textarea>
+    <div class="bar">
+      <button class="btn-primary" onclick="getGuide()">获取作业指引</button>
+      <button class="btn-warn" onclick="doSafety()">安全检查</button>
+      <button class="btn-secondary" onclick="clearGuide()">清除</button>
+    </div>
+  </div>
+
+  <div class="output">
+    <div class="output-header">作业指引</div>
+    <div class="output-body" id="guideOutput"><div class="placeholder">输入检修操作后获取标准化指引</div></div>
+  </div>
+</div>
+
+<script>
+document.getElementById('navToggle').addEventListener('click', function() {
+  document.getElementById('navLinks').classList.toggle('open');
+});
+
+function loadExample(text) {
+  document.getElementById('guideQuery').value = text;
+  getGuide();
+}
+
+function clearGuide() {
+  document.getElementById('guideQuery').value = '';
+  document.getElementById('guideOutput').innerHTML = '<div class="placeholder">输入检修操作后获取标准化指引</div>';
+}
+
+document.getElementById('guideQuery').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); getGuide(); }
+});
+
+var abortController = null;
+var renderTimer = null;
+var streamBuffer = '';
+
+function getGuide() {
+  if (abortController) abortController.abort();
+  abortController = new AbortController();
+  var signal = abortController.signal;
+
+  var query = document.getElementById('guideQuery').value.trim();
+  if (!query) return;
+  var out = document.getElementById('guideOutput');
+  out.innerHTML = '<div class="placeholder">正在生成作业指引...</div>';
+
+  streamBuffer = '';
+
+  fetch('/api/guide', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({query: query, stream: true}),
+    signal: signal
+  })
+  .then(function(r) {
+    if (!r.ok) { return r.json().then(function(d) { throw new Error(d.message); }); }
+    var reader = r.body.getReader();
+    var decoder = new TextDecoder();
+    var buffer = '';
+    out.innerHTML = '';
+
+    function readNext() {
+      reader.read().then(function(result) {
+        if (result.done) {
+          if (renderTimer) { cancelAnimationFrame(renderTimer); renderTimer = null; }
+          out.innerHTML = renderGuide(streamBuffer);
+          return;
+        }
+        buffer += decoder.decode(result.value, {stream: true});
+        var lines = buffer.split('\n');
+        buffer = lines.pop();
+
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim();
+          if (!line) continue;
+          try {
+            var data = JSON.parse(line);
+            if (data.chunk) {
+              streamBuffer += data.chunk;
+              scheduleRender();
+            }
+          } catch(e) {}
+        }
+        readNext();
+      });
+    }
+    readNext();
+  })
+  .catch(function(e) {
+    if (e.name === 'AbortError') return;
+    out.innerHTML = '<div class="placeholder" style="color:#ef4444">请求失败：' + e.message + '</div>';
+  });
+}
+
+function scheduleRender() {
+  if (renderTimer) return;
+  renderTimer = requestAnimationFrame(function() {
+    renderTimer = null;
+    var out = document.getElementById('guideOutput');
+    out.innerHTML = renderGuide(streamBuffer);
+  });
+}
+
+function doSafety() {
+  if (abortController) abortController.abort();
+  abortController = new AbortController();
+  var signal = abortController.signal;
+
+  var query = document.getElementById('guideQuery').value.trim();
+  if (!query) { alert('请先输入要检查安全的检修操作'); return; }
+  var out = document.getElementById('guideOutput');
+  out.innerHTML = '<div class="placeholder">正在安全检查...</div>';
+
+  fetch('/api/safety-check', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({operation: query}),
+    signal: signal
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    if (data.success) {
+      out.innerHTML = '<h3 style="color:#f59e0b;margin-bottom:12px">⚠️ 安全合规检查</h3>' + renderGuide(data.result);
+    } else {
+      out.innerHTML = '<div class="placeholder" style="color:#ef4444">' + escapeHtml(data.message) + '</div>';
+    }
+  })
+  .catch(function(e) {
+    if (e.name === 'AbortError') return;
+    out.innerHTML = '<div class="placeholder" style="color:#ef4444">请求失败：' + e.message + '</div>';
+  });
+}
+
+function escapeHtml(text) {
+  var d = document.createElement('div');
+  d.appendChild(document.createTextNode(text));
+  return d.innerHTML;
+}
+
+function renderGuide(text) {
+  if (!text) return '<div class="placeholder">无返回内容</div>';
+  text = escapeHtml(text);
+  text = text.replace(/### (.+)/g, '<h3>$1</h3>');
+  text = text.replace(/## (.+)/g, '<h2>$1</h2>');
+  text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  text = text.replace(/⚠️/g, '<span class="safety">⚠️</span>');
+  text = text.replace(/- \[ \] (.+)/g, '<div class="checklist">☐ $1</div>');
+  text = text.replace(/^- (.+)$/gm, '<li>$1</li>');
+  text = text.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
+  text = text.replace(/\n\n/g, '</p><p>');
+  text = text.replace(/\n/g, '<br>');
+  return '<p>' + text + '</p>';
+}
+</script>
+</body>
+</html>

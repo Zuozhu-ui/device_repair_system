@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知识管理 - 设备检修系统</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:linear-gradient(135deg,#f8fafc 0%,#f1f5f9 100%);color:#1e293b;line-height:1.6}
+a{color:inherit;text-decoration:none}
+::selection{background:rgba(6,182,212,.2);color:#0e7490}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#94a3b8}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,0.95);backdrop-filter:blur(12px);border-bottom:1px solid #e2e8f0}
+.nav-inner{max-width:800px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:52px}
+.nav-logo{font-size:17px;font-weight:700;background:linear-gradient(135deg,#06b6d4,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;gap:4px;list-style:none}
+.nav-links a{padding:6px 14px;border-radius:6px;font-size:13px;color:#64748b;transition:all .2s;position:relative}
+.nav-links a:hover{color:#06b6d4;background:rgba(6,182,212,0.08)}
+.nav-links a.active{color:#06b6d4;background:rgba(6,182,212,0.1);font-weight:600}
+
+.main{max-width:800px;margin:0 auto;padding:80px 20px 40px}
+
+h1{text-align:center;font-size:28px;margin:32px 0 4px;font-weight:700}
+.subtitle{text-align:center;color:#64748b;font-size:14px;margin-bottom:28px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.stat{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.stat-num{font-size:28px;font-weight:700;background:linear-gradient(135deg,#06b6d4,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-label{font-size:12px;color:#64748b;margin-top:2px}
+
+/* tabs */
+.tabs{display:flex;gap:2px;background:#f1f5f9;border-radius:8px;padding:3px;margin-bottom:20px}
+.tab{flex:1;padding:9px;border:none;border-radius:6px;background:transparent;color:#64748b;font-size:13px;font-weight:500;cursor:pointer;text-align:center}
+.tab.active{background:#06b6d4;color:#fff}
+
+/* panels */
+.panel{display:none}
+.panel.active{display:block}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card h3{font-size:15px;margin-bottom:12px}
+.card p.desc{font-size:13px;color:#64748b;margin-bottom:14px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;color:#64748b;margin-bottom:4px}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:9px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;color:#1e293b;font-size:13px;font-family:inherit;outline:none}
+.form-group textarea{min-height:80px;resize:vertical}
+.form-group input:focus,.form-group textarea:focus{border-color:#06b6d4}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.btn-primary{background:linear-gradient(135deg,#06b6d4,#8b5cf6);color:#fff;box-shadow:0 2px 8px rgba(6,182,212,.25)}
+.btn-primary:hover{opacity:.92;transform:translateY(-1px);box-shadow:0 4px 12px rgba(6,182,212,.3)}
+.btn-success{background:#10b981;color:#fff}
+.btn-success:hover{opacity:.9;transform:translateY(-1px)}
+.btn-danger{background:#fef2f2;color:#ef4444;border:1px solid #fecaca}
+.btn-danger:hover{background:#fee2e2;transform:translateY(-1px)}
+.btn-sm{padding:6px 14px;font-size:12px}
+.btn{padding:9px 20px;border:none;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;display:inline-block}
+
+.case-item{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px;margin-bottom:10px}
+.case-title{font-weight:600;margin-bottom:4px}
+.case-meta{font-size:12px;color:#64748b;margin-bottom:6px}
+.case-content{font-size:13px;color:#475569;margin-bottom:8px}
+.badge{display:inline-block;padding:1px 8px;border-radius:8px;font-size:11px}
+.badge-pending{background:#fef3c7;color:#d97706}
+.badge-approved{background:#ecfdf5;color:#059669}
+.badge-rejected{background:#fef2f2;color:#ef4444}
+.mt-8{margin-top:8px}
+.mt-4{margin-top:4px}
+.gap-8{display:flex;gap:8px}
+.empty{text-align:center;padding:30px;color:#64748b;font-size:14px}
+.anno-section{margin-bottom:10px}
+.anno-label{font-size:12px;font-weight:600;margin-bottom:3px}
+.anno-text{font-size:13px;padding:8px 10px;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;white-space:pre-wrap;word-break:break-word;line-height:1.6}
+
+/* admin */
+.admin-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;font-size:12px;cursor:pointer}
+.admin-badge.logged-in{color:#10b981;background:rgba(16,185,129,0.1)}
+.admin-badge.logged-out{color:#64748b;background:#f1f5f9}
+.admin-badge.logged-out:hover{color:#06b6d4;background:rgba(6,182,212,0.1)}
+.login-tip{text-align:center;padding:20px;color:#64748b;font-size:13px}
+.login-tip a{color:#06b6d4;cursor:pointer}
+.login-tip a:hover{text-decoration:underline}
+
+.toast{position:fixed;bottom:20px;right:20px;z-index:999;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:12px 18px;font-size:13px;box-shadow:0 4px 20px rgba(0,0,0,.1);transform:translateY(100px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:#10b981}
+.toast.error{border-color:#ef4444}
+
+/* modal */
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:200;background:rgba(0,0,0,.5);justify-content:center;align-items:center;padding:20px}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:12px;max-width:700px;width:100%;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #e2e8f0}
+.modal-title{font-size:15px;font-weight:600}
+.modal-close{background:none;border:none;font-size:24px;cursor:pointer;color:#64748b;padding:0 4px;line-height:1}
+.modal-close:hover{color:#1e293b}
+.modal-body{padding:20px;overflow-y:auto;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+@media(max-width:640px){.modal-overlay{padding:12px}.modal-body{padding:14px;font-size:13px}}
+
+.nav-toggle{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;background:none;border:none}
+.nav-toggle span{display:block;width:22px;height:2px;background:#64748b;border-radius:2px}
+
+@media(max-width:640px){
+  .stats{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+
+  .nav-toggle{display:flex}
+  .nav-links{display:none;position:absolute;top:52px;left:0;right:0;background:#fff;flex-direction:column;padding:8px 16px 16px;border-bottom:1px solid #e2e8f0;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:10px 12px;font-size:15px;width:100%}
+
+  .main{padding:72px 12px 24px}
+  .stat-num{font-size:24px}
+  .tabs{padding:2px}
+  .tab{padding:8px 6px;font-size:12px}
+  .card{padding:14px}
+  .form-group input,.form-group textarea{padding:8px 10px;font-size:14px}
+  .btn{font-size:14px;padding:8px 16px}
+  .case-item{padding:12px}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">设备检修系统</div>
+    <button class="nav-toggle" id="navToggle" aria-label="菜单">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="/">检索</a></li>
+      <li><a href="/guide">指引</a></li>
+      <li><a href="/vision">视觉</a></li>
+      <li><a href="/knowledge" class="active">知识</a></li>
+      <li><a href="/admin" id="adminLink">管理</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="main">
+  <h1>知识沉淀与管理</h1>
+  <p class="subtitle">上传检修案例、审核入库、标注修正大模型输出</p>
+
+  <div class="stats" id="stats">
+    <div class="stat"><div class="stat-num" id="statVec">-</div><div class="stat-label">知识块总数</div></div>
+    <div class="stat"><div class="stat-num" id="statImg">-</div><div class="stat-label">图片描述</div></div>
+    <div class="stat"><div class="stat-num" id="statPending">-</div><div class="stat-label">待审核</div></div>
+    <div class="stat"><div class="stat-num" id="statAnno">-</div><div class="stat-label">标注修正</div></div>
+  </div>
+
+  <div class="tabs" id="tabBar">
+    <button class="tab active" onclick="switchTab('upload')">上传案例</button>
+    <button class="tab" id="tabReview" onclick="switchTab('review')" style="display:none">审核队列</button>
+    <button class="tab" onclick="switchTab('annotate')">标注修正</button>
+    <button class="tab" id="tabAnnoReview" onclick="switchTab('annoReview')" style="display:none">审核标注</button>
+  </div>
+
+  <!-- Upload -->
+  <div class="panel active" id="panelUpload">
+    <div class="card">
+      <h3>提交检修案例</h3>
+      <p class="desc">提交后需审核才会加入知识库</p>
+      <div class="form-group"><label>案例标题</label><input id="caseTitle" placeholder="如：发动机异响排查案例"></div>
+      <div class="form-group"><label>案例内容</label><textarea id="caseContent" placeholder="详细描述故障现象、排查过程、解决方案..."></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>提交人</label><input id="caseAuthor" placeholder="如：张工"></div>
+        <div class="form-group"><label>设备类型</label><input id="caseDevice" placeholder="如：摩托车发动机"></div>
+      </div>
+      <button class="btn btn-primary" onclick="uploadCase()">提交</button>
+    </div>
+    <div class="card">
+      <h3>上传知识文件</h3>
+      <p class="desc">支持 PDF、TXT、MD 格式，上传后自动解析入库</p>
+      <div class="form-group"><input type="file" id="fileUpload" accept=".pdf,.txt,.md"></div>
+      <button class="btn btn-primary" onclick="uploadFile()">上传</button>
+    </div>
+  </div>
+
+  <!-- Review -->
+  <div class="panel" id="panelReview">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h3 style="margin:0">审核队列</h3>
+        <button class="btn btn-sm btn-primary" onclick="loadReviews()">刷新</button>
+      </div>
+      <div id="reviewList"><div class="empty">暂无待审核案例</div></div>
+    </div>
+  </div>
+
+  <!-- Annotate -->
+  <div class="panel" id="panelAnnotate">
+    <div class="card">
+      <h3>申诉修正</h3>
+      <p class="desc">如果你认为大模型回答不准确，请提交申诉，管理员审核后会入库修正</p>
+      <div class="form-group"><label>用户问题</label><input id="annoQuery" placeholder="你问了什么？"></div>
+      <div class="form-group"><label>原始输出</label><textarea id="annoOriginal" placeholder="大模型给出的回答"></textarea></div>
+      <div class="form-group"><label>你认为正确的答案</label><textarea id="annoCorrected" placeholder="正确的答案应该是什么"></textarea></div>
+      <div class="form-group"><label>提交人</label><input id="annoAuthor" placeholder="你的名字"></div>
+      <button class="btn btn-primary" onclick="addAnno()">提交申诉</button>
+    </div>
+    <div class="card" id="annoHistoryCard" style="display:none">
+      <h3>修正历史</h3>
+      <div id="annoList"><div class="empty">暂无记录</div></div>
+    </div>
+  </div>
+
+  <!-- AnnoReview (admin only) -->
+  <div class="panel" id="panelAnnoReview">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h3 style="margin:0">待审核的标注申诉</h3>
+        <button class="btn btn-sm btn-primary" onclick="loadPendingAnnos()">刷新</button>
+      </div>
+      <div id="annoReviewList"><div class="empty">暂无待审核标注</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="previewModal" onclick="if(event.target===this)closePreview()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="previewTitle">文件预览</div>
+      <button class="modal-close" onclick="closePreview()">&times;</button>
+    </div>
+    <div class="modal-body" id="previewBody">加载中...</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+document.getElementById('navToggle').addEventListener('click', function() {
+  document.getElementById('navLinks').classList.toggle('open');
+});
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closePreview();
+});
+
+window.onload = function() { checkAdmin(); refreshAll(); };
+
+// ---- admin auth ----
+var isAdmin = false;
+
+function checkAdmin() {
+  fetch('/api/admin/status')
+  .then(function(r){return r.json()})
+  .then(function(d){
+    isAdmin = d.is_admin;
+    updateAdminUI();
+  }).catch(function(){});
+}
+
+function updateAdminUI() {
+  var tabReview = document.getElementById('tabReview');
+  var tabAnnoReview = document.getElementById('tabAnnoReview');
+  var annoHistoryCard = document.getElementById('annoHistoryCard');
+  var statPending = document.querySelector('.stat:nth-child(2)');
+  var statAnno = document.querySelector('.stat:nth-child(3)');
+
+  if (isAdmin) {
+    tabReview.style.display = '';
+    tabAnnoReview.style.display = '';
+    annoHistoryCard.style.display = '';
+    statPending.style.display = '';
+    statAnno.style.display = '';
+    document.getElementById('adminLink').textContent = '管理';
+    loadPendingAnnos();
+  } else {
+    tabReview.style.display = 'none';
+    tabAnnoReview.style.display = 'none';
+    annoHistoryCard.style.display = 'none';
+    statPending.style.display = 'none';
+    statAnno.style.display = 'none';
+    if (document.getElementById('panelReview').classList.contains('active') || document.getElementById('panelAnnoReview').classList.contains('active')) {
+      switchTab('upload');
+    }
+    document.getElementById('adminLink').textContent = '管理登录';
+  }
+}
+
+function switchTab(name) {
+  var tabs = document.querySelectorAll('.tab'); for (var i = 0; i < tabs.length; i++) { tabs[i].classList.remove('active'); }
+  var panels = document.querySelectorAll('.panel'); for (var i = 0; i < panels.length; i++) { panels[i].classList.remove('active'); }
+  document.querySelector('.tab[data-target="' + name + '"]').classList.add('active');
+  document.getElementById('panel' + name.charAt(0).toUpperCase() + name.slice(1)).classList.add('active');
+}
+(function() {
+  var tb = document.querySelectorAll('.tab');
+  var targets = ['upload','review','annotate','annoReview'];
+  for (var i = 0; i < tb.length; i++) {
+    if (!tb[i].dataset.target) tb[i].dataset.target = targets[i];
+  }
+})();
+
+function toast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + (type || '') + ' show';
+  setTimeout(function() { t.classList.remove('show'); }, 3000);
+}
+
+function refreshAll() {
+  fetch('/api/knowledge/statistics')
+  .then(function(r) { return r.json(); })
+  .then(function(d) {
+    if (d.success) {
+      document.getElementById('statVec').textContent = d.stats.vector_doc_count || '-';
+      document.getElementById('statImg').textContent = d.stats.vector_image_count || '0';
+      if (isAdmin) {
+        document.getElementById('statPending').textContent = d.stats.total_cases_pending || '0';
+        document.getElementById('statAnno').textContent = d.stats.total_annotations || '0';
+      }
+    }
+  }).catch(function(){});
+
+  if (isAdmin) {
+    fetch('/api/cases/review-queue').then(function(r){return r.json()}).then(function(d){
+      if (d.success) renderReviews(d);
+    }).catch(function(){});
+    fetch('/api/annotations/list').then(function(r){return r.json()}).then(function(d){
+      if (d.success) renderAnnos(d);
+    }).catch(function(){});
+    fetch('/api/annotations/pending').then(function(r){return r.json()}).then(function(d){
+      if (d.success) renderAnnoReviews(d);
+    }).catch(function(){});
+  }
+}
+
+// ---- case upload ----
+function uploadCase() {
+  var title = document.getElementById('caseTitle').value.trim();
+  var content = document.getElementById('caseContent').value.trim();
+  if (!title || !content) { toast('标题和内容不能为空', 'error'); return; }
+  var author = document.getElementById('caseAuthor').value.trim();
+  var device = document.getElementById('caseDevice').value.trim();
+
+  fetch('/api/cases/upload', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({title:title, content:content, author:author, device_type:device})
+  })
+  .then(function(r){return r.json()})
+  .then(function(d){
+    if (d.success) {
+      toast(d.message, 'success');
+      document.getElementById('caseTitle').value = '';
+      document.getElementById('caseContent').value = '';
+      document.getElementById('caseAuthor').value = '';
+      document.getElementById('caseDevice').value = '';
+      refreshAll();
+    } else {
+      toast(d.message, 'error');
+    }
+  })
+  .catch(function(e){ toast('失败：'+e.message, 'error'); });
+}
+
+// ---- file upload ----
+function uploadFile() {
+  var f = document.getElementById('fileUpload');
+  if (!f.files.length) { toast('请选择文件', 'error'); return; }
+  var fd = new FormData();
+  fd.append('file', f.files[0]);
+
+  fetch('/api/upload/file', {
+    method: 'POST',
+    body: fd
+  })
+  .then(function(r){return r.json()})
+  .then(function(d){
+    if (d.success) { toast(d.message, 'success'); f.value = ''; refreshAll(); }
+    else { toast(d.message, 'error'); }
+  })
+  .catch(function(e){ toast('失败：'+e.message, 'error'); });
+}
+
+// ---- review ----
+function renderReviews(data) {
+  var list = document.getElementById('reviewList');
+  if (data.success && data.cases.length > 0) {
+    var html = '';
+    for (var i = 0; i < data.cases.length; i++) {
+      var c = data.cases[i];
+      var cls = c.status === 'pending_review' ? 'badge-pending' : c.status === 'approved' ? 'badge-approved' : 'badge-rejected';
+      var label = c.status === 'pending_review' ? '待审核' : c.status === 'approved' ? '已通过' : '已拒绝';
+      var typeIcon = c.type === 'file' ? '📄 ' : '';
+      var meta = (c.author || '匿名');
+      if (c.type === 'file') {
+        meta += ' | 文件';
+      } else {
+        meta += ' | ' + (c.device_type || '-');
+      }
+      meta += ' | ' + c.created_at;
+      html += '<div class="case-item">'
+        + '<div class="case-title">' + typeIcon + esc(c.title) + ' <span class="badge ' + cls + '">' + label + '</span></div>'
+        + '<div class="case-meta">' + meta + '</div>';
+      if (c.type === 'file') {
+        html += '<div class="case-content" style="color:#06b6d4">📎 知识文件，审核通过后自动解析入库</div>';
+      } else {
+        html += '<div class="case-content">' + esc(c.content.substring(0, 200)) + (c.content.length > 200 ? '...' : '') + '</div>';
+      }
+      if (c.status === 'pending_review') {
+        html += '<div class="gap-8 mt-8">';
+        if (c.type === 'file') {
+          html += '<button class="btn btn-sm btn-primary" onclick="previewFile(\'' + c.id + '\')">预览</button>';
+        }
+        html += '<button class="btn btn-sm btn-success" onclick="review(\'' + c.id + '\',true)">通过</button><button class="btn btn-sm btn-danger" onclick="review(\'' + c.id + '\',false)">拒绝</button></div>';
+      }
+      html += '</div>';
+    }
+    list.innerHTML = html;
+  } else {
+    list.innerHTML = '<div class="empty">暂无待审核案例</div>';
+  }
+}
+
+function loadReviews() {
+  fetch('/api/cases/review-queue').then(function(r){return r.json()}).then(renderReviews).catch(function(){});
+}
+
+function review(id, approve) {
+  fetch('/api/cases/review', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({case_id: id, approve: approve})
+  })
+  .then(function(r){return r.json()})
+  .then(function(d){
+    if (d.success) { toast(d.message, 'success'); refreshAll(); }
+    else { toast(d.message, 'error'); }
+  })
+  .catch(function(e){ toast('失败','error'); });
+}
+
+// ---- annotations ----
+function addAnno() {
+  var q = document.getElementById('annoQuery').value.trim();
+  var c = document.getElementById('annoCorrected').value.trim();
+  if (!q || !c) { toast('问题和修正内容不能为空', 'error'); return; }
+  var o = document.getElementById('annoOriginal').value.trim();
+  var a = document.getElementById('annoAuthor').value.trim();
+
+  fetch('/api/annotations/add', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({query:q, original_output:o, corrected_output:c, annotator:a})
+  })
+  .then(function(r){return r.json()})
+  .then(function(d){
+    if (d.success) {
+      toast(d.message, 'success');
+      document.getElementById('annoQuery').value = '';
+      document.getElementById('annoOriginal').value = '';
+      document.getElementById('annoCorrected').value = '';
+      document.getElementById('annoAuthor').value = '';
+      refreshAll();
+    } else { toast(d.message, 'error'); }
+  })
+  .catch(function(e){ toast('失败','error'); });
+}
+
+function renderAnnos(data) {
+  var list = document.getElementById('annoList');
+  if (data.success && data.annotations.length > 0) {
+    var html = '';
+    var annos = data.annotations.slice().reverse().slice(0, 20);
+    for (var i = 0; i < annos.length; i++) {
+      var a = annos[i];
+      html += '<div class="case-item">'
+        + '<div style="font-weight:600;margin-bottom:4px">Q: ' + esc(a.query) + '</div>'
+        + '<div style="font-size:12px;color:#64748b;margin-bottom:2px">原始: <span style="color:#ef4444">' + esc((a.original_output || '(空)').substring(0, 80)) + '</span></div>'
+        + '<div style="font-size:12px;color:#64748b">修正: <span style="color:#10b981">' + esc(a.corrected_output.substring(0, 100)) + '</span></div>'
+        + '<div style="font-size:11px;color:#475569;margin-top:4px">' + (a.annotator || '匿名') + ' | ' + a.created_at + '</div>'
+        + '</div>';
+    }
+    list.innerHTML = html;
+  } else {
+    list.innerHTML = '<div class="empty">暂无记录</div>';
+  }
+}
+
+function loadPendingAnnos() {
+  fetch('/api/annotations/pending')
+  .then(function(r){return r.json()})
+  .then(renderAnnoReviews)
+  .catch(function(){});
+}
+
+function renderAnnoReviews(data) {
+  var list = document.getElementById('annoReviewList');
+  if (data.success && data.annotations.length > 0) {
+    var html = '';
+    for (var i = 0; i < data.annotations.length; i++) {
+      var a = data.annotations[i];
+      html += '<div class="case-item">'
+        + '<div class="anno-section"><div class="anno-label">用户问题</div><div class="anno-text">' + esc(a.query) + '</div></div>'
+        + '<div class="anno-section"><div class="anno-label" style="color:#ef4444">模型原始输出</div><div class="anno-text" style="background:#fef2f2;color:#991b1b">' + esc(a.original_output || '(空)') + '</div></div>'
+        + '<div class="anno-section"><div class="anno-label" style="color:#059669">修正后的输出</div><div class="anno-text" style="background:#ecfdf5;color:#065f46">' + esc(a.corrected_output) + '</div></div>'
+        + '<div style="font-size:12px;color:#64748b;margin-bottom:10px">' + (a.annotator || '匿名') + ' | ' + a.created_at + '</div>'
+        + '<div class="gap-8"><button class="btn btn-sm btn-success" onclick="reviewAnno(\'' + a.id + '\',true)">通过</button><button class="btn btn-sm btn-danger" onclick="reviewAnno(\'' + a.id + '\',false)">拒绝</button></div>'
+        + '</div>';
+    }
+    list.innerHTML = html;
+  } else {
+    list.innerHTML = '<div class="empty">暂无待审核标注</div>';
+  }
+}
+
+function reviewAnno(id, approve) {
+  fetch('/api/annotations/review', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({annotation_id: id, approve: approve, comment: ''})
+  })
+  .then(function(r){return r.json()})
+  .then(function(d){
+    if (d.success) { toast(d.message, 'success'); refreshAll(); }
+    else { toast(d.message, 'error'); }
+  })
+  .catch(function(e){ toast('失败','error'); });
+}
+
+function previewFile(entryId) {
+  document.getElementById('previewModal').classList.add('show');
+  document.getElementById('previewTitle').textContent = '文件预览';
+  document.getElementById('previewBody').textContent = '加载中...';
+  fetch('/api/files/preview?entry_id=' + encodeURIComponent(entryId))
+  .then(function(r){return r.json()})
+  .then(function(d){
+    if (d.success) {
+      document.getElementById('previewTitle').textContent = d.filename;
+      document.getElementById('previewBody').textContent = d.content;
+      if (d.truncated) {
+        document.getElementById('previewBody').textContent += '\n\n...(内容过长，仅显示前 2000 字)';
+      }
+    } else {
+      document.getElementById('previewBody').textContent = '加载失败：' + d.message;
+    }
+  })
+  .catch(function(e){
+    document.getElementById('previewBody').textContent = '请求失败：' + e.message;
+  });
+}
+
+function closePreview() {
+  document.getElementById('previewModal').classList.remove('show');
+}
+
+function esc(s) {
+  if (!s) return '';
+  var d = document.createElement('div');
+  d.appendChild(document.createTextNode(s));
+  return d.innerHTML;
+}
+</script>
+</body>
+</html>

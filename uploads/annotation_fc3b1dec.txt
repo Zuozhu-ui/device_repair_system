@@ -1,0 +1,7 @@
+## 知识标注修正
+
+**用户问题**: test query
+
+**原始输出**: wrong answer
+
+**修正后的正确答案**: right answer

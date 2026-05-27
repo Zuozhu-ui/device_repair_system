@@ -1,0 +1,33 @@
+# 设备检修知识检索与作业系统 - 配置文件
+
+# 知识库配置
+knowledge_base:
+  data_path: ./data/manual
+  allow_file_types: [".pdf", ".txt", ".md"]
+  chunk_size: 800
+  chunk_overlap: 150
+  separators: ["\n\n", "\n", "。", " ", ""]
+
+# 向量数据库
+chroma:
+  collection_name: repair_manual
+  persist_directory: ./chroma_db
+  k: 5
+  score_threshold: 0.5
+  md5_hex_store: ./data/md5.text
+
+# 大模型配置
+model:
+  chat_model_name: qwen3-max
+  embedding_model_name: text-embedding-v4
+
+# 服务配置
+server:
+  host: 0.0.0.0
+  port: 5000
+  debug: true
+
+# 会话配置
+session:
+  configurable:
+    session_id: "default_user"

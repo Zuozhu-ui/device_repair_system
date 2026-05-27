@@ -1,0 +1,23 @@
+# 设备检修知识检索与作业系统 - 依赖包
+
+# Web 框架
+Flask>=3.0.0
+Flask-Cors>=4.0.0
+
+# LangChain 生态
+langchain>=0.3.0
+langchain-community>=0.3.0
+langchain-chroma>=0.1.0
+
+# 向量数据库
+chromadb>=0.5.0
+
+# 大模型 SDK
+# 大模型 SDK
+dashscope>=1.20.0
+
+# PDF 解析
+pymupdf>=1.24.0
+
+# 工具
+requests>=2.31.0
